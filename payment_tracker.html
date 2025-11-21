@@ -1,0 +1,326 @@
+<!doctype html>
+
+<html lang="en">    
+<head>    
+  <meta charset="utf-8" />    
+  <meta name="viewport" content="width=device-width, initial-scale=1">    
+  <title>Payment Tracker</title>    <!-- Google Font -->    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">    <style>    
+    :root {    
+      --bg: linear-gradient(145deg, #0f172a, #1e293b);    
+      --card: rgba(255,255,255,0.12);    
+      --accent: #6366f1;    
+      --accent2: #8b5cf6;    
+      --border: rgba(255,255,255,0.08);    
+      --text: #f8fafc;    
+      --muted: #cbd5e1;    
+    }    body {    
+  margin: 0;    
+  font-family: "Poppins", sans-serif;    
+  background: var(--bg);    
+  color: var(--text);    
+}    
+
+.wrap {    
+  display: flex;    
+  gap: 20px;    
+  padding: 25px;    
+  max-width: 1500px;    
+  margin: auto;    
+}    
+
+.panel {    
+  background: var(--card);    
+  backdrop-filter: blur(14px);    
+  padding: 20px;    
+  border-radius: 20px;    
+  border: 1px solid var(--border);    
+  box-shadow: 0 0 25px rgba(0,0,0,0.25);    
+}    
+
+aside {    
+  width: 320px;    
+  height: 85vh;    
+  overflow-y: auto;    
+}    
+
+main {    
+  flex: 1;    
+  height: 85vh;    
+  overflow-y: auto;    
+}    
+
+h1 {    
+  margin-top: 0;    
+  font-size: 24px;    
+  font-weight: 600;    
+}    
+
+.date-btn {    
+  width: 100%;    
+  padding: 12px;    
+  margin: 6px 0;    
+  border-radius: 12px;    
+  border: 1px solid var(--border);    
+  background: rgba(255,255,255,0.04);    
+  color: var(--text);    
+  cursor: pointer;    
+  transition: 0.2s;    
+  font-weight: 500;    
+}    
+.date-btn:hover {    
+  background: rgba(255,255,255,0.15);    
+}    
+.date-btn.active {    
+  background: linear-gradient(90deg, var(--accent), var(--accent2));    
+  border-color: transparent;    
+  color: white;    
+  font-weight: 600;    
+  box-shadow: 0 4px 18px rgba(124,58,237,0.35);    
+}    
+
+.names {    
+  display: grid;    
+  grid-template-columns: repeat(2,1fr);    
+  gap: 12px;    
+  margin-top: 20px;    
+}    
+
+.name-row {    
+  padding: 12px;    
+  border-radius: 14px;    
+  background: rgba(255,255,255,0.08);    
+  border: 1px solid var(--border);    
+  display: flex;    
+  align-items: center;    
+  gap: 12px;    
+  transition: 0.2s;    
+}    
+
+.name-row:hover {    
+  background: rgba(255,255,255,0.18);    
+}    
+
+.name-row.paid {    
+  background: linear-gradient(90deg, #22c55e44, #15803d44);    
+  text-decoration: line-through;    
+  opacity: 0.7;    
+}    
+
+input[type="text"] {    
+  width: 100%;    
+  padding: 10px 14px;    
+  border-radius: 10px;    
+  border: 1px solid var(--border);    
+  background: rgba(255,255,255,0.07);    
+  color: var(--text);    
+  font-size: 15px;    
+  outline: none;    
+}    
+
+button {    
+  padding: 10px 14px;    
+  border-radius: 12px;    
+  border: 0;    
+  cursor: pointer;    
+  font-weight: 500;    
+  transition: 0.2s;    
+}    
+
+.btn-main {    
+  background: linear-gradient(90deg, var(--accent), var(--accent2));    
+  color: #fff;    
+  box-shadow: 0 4px 15px rgba(79,70,229,0.35);    
+}    
+
+.btn-main:hover {    
+  opacity: 0.9;    
+}    
+
+.btn-secondary {    
+  background: rgba(255,255,255,0.15);    
+  color: var(--text);    
+  border: 1px solid var(--border);    
+}    
+
+.btn-secondary:hover {    
+  background: rgba(255,255,255,0.25);    
+}
+
+</style>  </head>  <body>  <div class="wrap">
+
+  <aside class="panel">    
+    <h1>Dates</h1>    
+    <div id="datesList"></div>    
+  </aside>    <main class="panel">    
+    <h1 id="selectedDateTitle">Select a date</h1>  <div>    
+  <div style="display:flex; gap:10px; margin-bottom:15px;">    
+    <input id="nameInput" type="text" placeholder="Add or edit name">    
+    <button id="updateNames" class="btn-secondary">Save</button>    
+  </div>      <div class="names" id="namesContainer"></div>      <div style="margin-top:20px; display:flex; flex-wrap:wrap; gap:12px;">    
+    <button id="markAllPaid" class="btn-main">Mark All Paid</button>    
+    <button id="clearPaid" class="btn-secondary">Clear All</button>    
+    <button id="exportBtn" class="btn-secondary">Export</button>    
+    <button id="importBtn" class="btn-secondary">Import</button>    
+    <input type="file" id="importFile" accept="application/json" hidden>    
+  </div>      <textarea id="jsonPreview" style="margin-top:15px;width:100%;height:140px;background:#0f172a;color:white;padding:12px;border-radius:12px;border:1px solid #334155;"></textarea>    </div>    </main>    
+</div>  <script>    
+(function(){    
+  // SAME LOGIC (cleaned + kept intact)    
+  const startDate = new Date();    
+  startDate.setHours(0,0,0,0);    
+  const endDate = new Date(2026,1,28);    
+  endDate.setHours(0,0,0,0);    let defaultNames = ["Tariq","Azan","Ahsan","Abdullah","Zain","Abdul wasy","Haris","Name 8"];
+const STORAGE_KEY = "payment_tracker_v2";
+
+function fmt(d){
+return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+}
+function key(d){return d.toISOString().slice(0,10);}
+
+const dates=[];
+for(let d=new Date(startDate); d<=endDate; d.setDate(d.getDate()+1)){
+dates.push(new Date(d));
+}
+
+let store={names:defaultNames.slice(),payments:{}};
+try{
+const raw=localStorage.getItem(STORAGE_KEY);
+if(raw){store=Object.assign(store, JSON.parse(raw));}
+}catch(e){}
+
+const datesList=document.getElementById("datesList"),
+selectedDateTitle=document.getElementById("selectedDateTitle"),
+namesContainer=document.getElementById("namesContainer"),
+nameInput=document.getElementById("nameInput"),
+updateNames=document.getElementById("updateNames"),
+jsonPreview=document.getElementById("jsonPreview"),
+importBtn=document.getElementById("importBtn"),
+importFile=document.getElementById("importFile"),
+exportBtn=document.getElementById("exportBtn"),
+markAllPaid=document.getElementById("markAllPaid"),
+clearPaid=document.getElementById("clearPaid");
+
+let index=0;
+
+function save(){
+localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+jsonPreview.value = JSON.stringify(store,null,2);
+renderDates();
+}
+
+function renderDates(){
+datesList.innerHTML="";
+dates.forEach((d,i)=>{
+const b=document.createElement("button");
+b.className="date-btn"+(i===index?" active":"");
+b.textContent=fmt(d);
+b.onclick=()=>{index=i; renderAll();};
+datesList.appendChild(b);
+});
+}
+
+function renderNames(){
+namesContainer.innerHTML="";
+const dk=key(dates[index]);
+const pay=store.payments[dk]||{};
+
+store.names.forEach((nm,i)=>{    
+  const row=document.createElement("div");    
+  row.className="name-row"+(pay[nm]?" paid":"");    
+
+  const chk=document.createElement("input");    
+  chk.type="checkbox";    
+  chk.checked=!!pay[nm];    
+  chk.onchange=()=>{    
+    if(!store.payments[dk]) store.payments[dk]={};    
+    store.payments[dk][nm]=chk.checked;    
+    save(); renderNames();    
+  };    
+
+  const label=document.createElement("span");    
+  label.textContent=nm;    
+
+  const edit=document.createElement("button");    
+  edit.textContent="Edit";    
+  edit.className="btn-secondary";    
+  edit.style.padding="6px 10px";    
+  edit.onclick=()=>{    
+    const nv=prompt("Enter new name:",nm);    
+    if(nv && nv.trim()){    
+      const old=nm;    
+      store.names[i]=nv.trim();    
+      Object.keys(store.payments).forEach(day=>{    
+        if(store.payments[day] && store.payments[day][old]!==undefined){    
+          const val=store.payments[day][old];    
+          delete store.payments[day][old];    
+          store.payments[day][nv.trim()]=val;    
+        }    
+      });    
+      save(); renderAll();    
+    }    
+  };    
+
+  row.appendChild(chk);    
+  row.appendChild(label);    
+  row.appendChild(edit);    
+  namesContainer.appendChild(row);    
+});
+
+}
+
+function renderAll(){
+renderDates();
+selectedDateTitle.textContent=fmt(dates[index]);
+renderNames();
+jsonPreview.value=JSON.stringify(store,null,2);
+}
+
+updateNames.onclick=()=>{
+let v=nameInput.value.trim();
+if(!v)return alert("Enter name first.");
+store.names.push(v);
+nameInput.value="";
+save(); renderAll();
+};
+
+markAllPaid.onclick=()=>{
+const dk=key(dates[index]);
+store.payments[dk]={};
+store.names.forEach(n=>store.payments[dk][n]=true);
+save(); renderAll();
+};
+
+clearPaid.onclick=()=>{
+store.payments[key(dates[index])] = {};
+save(); renderAll();
+};
+
+exportBtn.onclick=()=>{
+const blob=new Blob([JSON.stringify(store,null,2)],{type:"application/json"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;a.download="payment_data.json";a.click();
+URL.revokeObjectURL(url);
+};
+
+importBtn.onclick=()=>importFile.click();
+
+importFile.onchange=(e)=>{
+const file=e.target.files[0];
+if(!file)return;
+const r=new FileReader();
+r.onload=()=>{
+try{
+store=JSON.parse(r.result);
+save(); renderAll();
+}catch(err){alert("Invalid JSON");}
+};
+r.readAsText(file);
+};
+
+renderAll();
+
+})();
+</script>  </body>
+
+</html>
